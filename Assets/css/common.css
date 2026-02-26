@@ -1,0 +1,251 @@
+:root {
+  --primary: #35583a;
+  --primary-soft: #4f7752;
+  --text: #213526;
+  --text-muted: #506557;
+  --line: #d2e1cc;
+  --danger: #b42318;
+  --panel: rgba(255, 255, 255, 0.9);
+  --shadow: 0 16px 40px rgba(26, 47, 31, 0.12);
+  --page-bg:
+    radial-gradient(circle at 12% 10%, #e7f1dd 0%, transparent 34%),
+    radial-gradient(circle at 88% 8%, #e9f2e0 0%, transparent 30%),
+    linear-gradient(180deg, #f9fcf7 0%, #f2f8ec 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Manrope', sans-serif;
+  color: var(--text);
+  background: var(--page-bg);
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.site-nav {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(53, 88, 58, 0.16);
+}
+
+.brand-mark {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.brand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.95rem;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1;
+}
+
+.nav-link {
+  color: var(--text-muted) !important;
+  font-weight: 600;
+}
+
+.nav-link:hover {
+  color: var(--primary) !important;
+}
+
+.btn-primary-soft,
+.btn-book {
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--primary-soft), var(--primary));
+  color: #fff;
+  font-weight: 700;
+  padding: 0.72rem 1.15rem;
+  box-shadow: 0 10px 24px rgba(53, 88, 58, 0.28);
+}
+
+.btn-primary-soft:hover,
+.btn-book:hover {
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.panel,
+.surface {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.form-control,
+.form-select {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #8eb48a;
+  box-shadow: 0 0 0 0.2rem rgba(85, 130, 88, 0.17);
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: #dc3545;
+}
+
+.contact-strip {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1080;
+  display: none;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 -8px 25px rgba(21, 35, 25, 0.14);
+}
+
+.contact-strip a {
+  text-align: center;
+  text-decoration: none;
+  color: var(--primary);
+  font-weight: 700;
+  padding: 0.72rem 0.35rem;
+}
+
+.hero-mini {
+  padding: 6.2rem 0 2rem;
+}
+
+.hero-mini h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  color: var(--primary);
+  margin-bottom: 0.45rem;
+}
+
+.hero-mini p {
+  color: var(--text-muted);
+  max-width: 760px;
+}
+
+.site-footer {
+  padding: 2.4rem 0;
+  color: #e4f1e3;
+  background: linear-gradient(180deg, #1a2a1d, #132116);
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.footer-brand img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.footer-brand h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.95rem;
+  margin: 0;
+}
+
+.secret-dashboard-link-wrap {
+  margin-top: 0.2rem;
+  line-height: 0;
+}
+
+.secret-dashboard-link,
+.secret-dashboard-link:hover,
+.secret-dashboard-link:active,
+.secret-dashboard-link:focus,
+.secret-dashboard-link:focus-visible,
+.secret-dashboard-link:visited {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  border: 1px solid #132116;
+  background: #132116;
+  color: #132116;
+  text-decoration: none;
+  box-shadow: none;
+  outline: none;
+}
+
+@media (max-width: 767.98px) {
+  .contact-strip {
+    display: grid;
+  }
+
+  body {
+    padding-bottom: 3.25rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .hero-mini {
+    padding-top: 5.7rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .hero-mini {
+    padding: 5.1rem 0 1.8rem;
+  }
+
+  .hero-mini h1 {
+    font-size: clamp(1.8rem, 8vw, 2.3rem);
+  }
+
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+  }
+
+  .brand-name {
+    font-size: 1.65rem;
+  }
+}
+
+@media (min-width: 1600px) {
+  .hero-mini {
+    padding: 7rem 0 2.8rem;
+  }
+
+  .hero-mini p {
+    max-width: 860px;
+    font-size: 1.06rem;
+  }
+
+  .container {
+    max-width: 1480px;
+  }
+}
+
+@media (min-width: 2200px) {
+  .container {
+    max-width: 1640px;
+  }
+
+  body {
+    font-size: 1.05rem;
+  }
+}

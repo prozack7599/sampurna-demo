@@ -1,157 +1,57 @@
-﻿document.addEventListener('DOMContentLoaded', () => {
-  const form = document.getElementById('enrollForm');
-  const nameInput = document.getElementById('name');
-  const emailInput = document.getElementById('email');
-  const phoneInput = document.getElementById('phone');
-  const serviceInput = document.getElementById('service');
-  const issuesInput = document.getElementById('issues');
-  const dateInput = document.getElementById('contact-date');
-  const hiddenDateTime = document.getElementById('contact-time');
-  const slotButtons = Array.from(document.querySelectorAll('.slot-btn'));
-  const appointmentBox = document.getElementById('appointment-box');
-  const timeSlotPicker = document.getElementById('time-slot-picker');
-  const summaryBox = document.getElementById('summary-box');
-  const submitButton = document.getElementById('submit-btn');
-  const resultModalEl = document.getElementById('resultModal');
-  const resultModalTitle = document.getElementById('resultModalTitle');
-  const resultModalBody = document.getElementById('resultModalBody');
-  const resultModal = new bootstrap.Modal(resultModalEl);
+document.addEventListener('DOMContentLoaded', () => {
+  const { byId, qsa, formatIsoDate, formatTimeFromHHMM, readJson, writeJson } = window.SampurnaCommon;
+  const form = byId('enrollForm');
+  if (!form) return;
 
-  const nameError = document.getElementById('name-error');
-  const emailError = document.getElementById('email-error');
-  const phoneError = document.getElementById('phone-error');
-  const serviceError = document.getElementById('service-error');
-  const issuesError = document.getElementById('issues-error');
-  const dateTimeError = document.getElementById('datetime-error');
+  const fields = {
+    name: { input: byId('name'), error: byId('name-error'), event: 'input', test: (v) => /^[A-Za-z][A-Za-z\s.'-]{1,49}$/.test(v), message: 'Enter a valid full name.' },
+    email: { input: byId('email'), error: byId('email-error'), event: 'input', test: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), message: 'Enter a valid email address.' },
+    phone: {
+      input: byId('phone'),
+      error: byId('phone-error'),
+      event: 'input',
+      sanitize: (input) => { input.value = input.value.replace(/\D/g, '').slice(0, 10); },
+      test: (v) => /^\d{10}$/.test(v),
+      message: 'Enter exactly 10 digits.'
+    },
+    service: { input: byId('service'), error: byId('service-error'), event: 'change', test: (v) => Boolean(v), message: 'Please select a service.' },
+    issues: { input: byId('issues'), error: byId('issues-error'), event: 'input', test: (v) => v.length >= 5, message: 'Please briefly describe your ongoing issues.' }
+  };
 
+  const dateInput = byId('contact-date');
+  const hiddenDateTime = byId('contact-time');
+  const slotButtons = qsa('.slot-btn');
+  const appointmentBox = byId('appointment-box');
+  const timeSlotPicker = byId('time-slot-picker');
+  const summaryBox = byId('summary-box');
+  const dateTimeError = byId('datetime-error');
+  const submitButton = byId('submit-btn');
+  const resultModal = new bootstrap.Modal(byId('resultModal'));
+  const resultModalTitle = byId('resultModalTitle');
+  const resultModalBody = byId('resultModalBody');
+
+  const ENROLLMENTS_KEY = 'sampurna_enrollments_v1';
+  const CLIENT_SEQ_KEY = 'sampurna_client_seq_v1';
   let selectedTime = '';
 
-  const pad = (n) => String(n).padStart(2, '0');
-
-  const showError = (input, node, message) => {
-    input.classList.add('is-invalid');
-    node.textContent = message;
+  const setFieldState = (field, isValid) => {
+    field.input.classList.toggle('is-invalid', !isValid);
+    field.error.textContent = isValid ? '' : field.message;
+    return isValid;
   };
 
-  const clearError = (input, node) => {
-    input.classList.remove('is-invalid');
-    node.textContent = '';
+  const validateField = (key) => {
+    const field = fields[key];
+    return setFieldState(field, field.test(field.input.value.trim()));
   };
 
-  const prettyDate = (value) => {
-    const date = new Date(`${value}T00:00:00`);
-    return date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-  };
-
-  const prettyTime = (value) => {
-    const [h, m] = value.split(':').map(Number);
-    const d = new Date();
-    d.setHours(h, m, 0, 0);
-    return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  };
-
-  const populateNextSevenDays = () => {
-    const base = new Date();
-    for (let i = 1; i <= 7; i += 1) {
-      const next = new Date(base);
-      next.setDate(base.getDate() + i);
-      const value = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`;
-      const label = next.toLocaleDateString(undefined, {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric'
-      });
-      const opt = document.createElement('option');
-      opt.value = value;
-      opt.textContent = label;
-      dateInput.appendChild(opt);
-    }
-  };
-
-  const validateName = () => {
-    const value = nameInput.value.trim();
-    const valid = /^[A-Za-z][A-Za-z\s.'-]{1,49}$/.test(value);
-    if (!valid) {
-      showError(nameInput, nameError, 'Enter a valid full name.');
-      return false;
-    }
-    clearError(nameInput, nameError);
-    return true;
-  };
-
-  const validateEmail = () => {
-    const value = emailInput.value.trim();
-    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
-    if (!valid) {
-      showError(emailInput, emailError, 'Enter a valid email address.');
-      return false;
-    }
-    clearError(emailInput, emailError);
-    return true;
-  };
-
-  const validatePhone = () => {
-    const value = phoneInput.value.trim();
-    const valid = /^\d{10}$/.test(value);
-    if (!valid) {
-      showError(phoneInput, phoneError, 'Enter exactly 10 digits.');
-      return false;
-    }
-    clearError(phoneInput, phoneError);
-    return true;
-  };
-
-  const validateService = () => {
-    if (!serviceInput.value) {
-      showError(serviceInput, serviceError, 'Please select a service.');
-      return false;
-    }
-    clearError(serviceInput, serviceError);
-    return true;
-  };
-
-  const validateIssues = () => {
-    const value = issuesInput.value.trim();
-    if (value.length < 5) {
-      showError(issuesInput, issuesError, 'Please briefly describe your ongoing issues.');
-      return false;
-    }
-    clearError(issuesInput, issuesError);
-    return true;
-  };
-
-  const validateDateTime = (showMessage = false) => {
-    if (!dateInput.value || !selectedTime || !hiddenDateTime.value) {
-      if (showMessage) {
-        appointmentBox.classList.add('is-invalid');
-        dateTimeError.textContent = 'Please select both date and time.';
-        summaryBox.style.color = '#b42318';
-      } else {
-        appointmentBox.classList.remove('is-invalid');
-        dateTimeError.textContent = '';
-        summaryBox.style.color = '#4e6652';
-      }
-      return false;
-    }
-    appointmentBox.classList.remove('is-invalid');
-    dateTimeError.textContent = '';
-    summaryBox.style.color = '#4e6652';
-    return true;
-  };
-
-  const showResultModal = (title, body) => {
-    resultModalTitle.textContent = title;
-    resultModalBody.textContent = body;
-    resultModal.show();
-  };
+  const prettyDate = (value) => formatIsoDate(value, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const prettyTime = (value) => formatTimeFromHHMM(value);
 
   const updateSummary = () => {
     if (!dateInput.value || !selectedTime) {
       hiddenDateTime.value = '';
-      summaryBox.textContent = dateInput.value
-        ? 'Select a morning or evening time slot.'
-        : 'Select a date to view available time slots.';
+      summaryBox.textContent = dateInput.value ? 'Select a morning or evening time slot.' : 'Select a date to view available time slots.';
       summaryBox.style.color = '#4e6652';
       return;
     }
@@ -160,82 +60,127 @@
     summaryBox.style.color = '#4e6652';
   };
 
-  const handleDateChange = () => {
+  const validateDateTime = (showMessage = false) => {
+    const valid = Boolean(dateInput.value && selectedTime && hiddenDateTime.value);
+    appointmentBox.classList.toggle('is-invalid', showMessage && !valid);
+    dateTimeError.textContent = showMessage && !valid ? 'Please select both date and time.' : '';
+    if (!valid && showMessage) summaryBox.style.color = '#b42318';
+    if (valid) summaryBox.style.color = '#4e6652';
+    return valid;
+  };
+
+  const resetSlotSelection = () => {
+    selectedTime = '';
     slotButtons.forEach((btn) => {
       btn.disabled = !dateInput.value;
       btn.classList.remove('active');
     });
-    selectedTime = '';
-    if (dateInput.value) {
-      timeSlotPicker.classList.remove('d-none');
-    } else {
-      timeSlotPicker.classList.add('d-none');
-    }
+    timeSlotPicker.classList.toggle('d-none', !dateInput.value);
     updateSummary();
     validateDateTime(false);
   };
 
-  slotButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (btn.disabled) return;
-      slotButtons.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      selectedTime = btn.dataset.time;
-      updateSummary();
-      validateDateTime(false);
+  const showResultModal = (title, body) => {
+    resultModalTitle.textContent = title;
+    resultModalBody.textContent = body;
+    resultModal.show();
+  };
+
+  const nextSequence = () => {
+    const current = Number(localStorage.getItem(CLIENT_SEQ_KEY) || '0') + 1;
+    localStorage.setItem(CLIENT_SEQ_KEY, String(current));
+    return current;
+  };
+
+  const generateClientId = () => {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    return `CL-${yyyy}${mm}${dd}-${String(nextSequence()).padStart(4, '0')}`;
+  };
+
+  const saveEnrollmentRecord = (record) => {
+    const current = readJson(ENROLLMENTS_KEY, []);
+    current.unshift(record);
+    writeJson(ENROLLMENTS_KEY, current.slice(0, 500));
+  };
+
+  const populateNextSevenDays = () => {
+    const base = new Date();
+    for (let offset = 1; offset <= 7; offset += 1) {
+      const next = new Date(base);
+      next.setDate(base.getDate() + offset);
+      const yyyy = next.getFullYear();
+      const mm = String(next.getMonth() + 1).padStart(2, '0');
+      const dd = String(next.getDate()).padStart(2, '0');
+      const value = `${yyyy}-${mm}-${dd}`;
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = prettyDate(value);
+      dateInput.appendChild(option);
+    }
+  };
+
+  Object.entries(fields).forEach(([key, field]) => {
+    field.input.addEventListener(field.event || 'input', () => {
+      if (typeof field.sanitize === 'function') field.sanitize(field.input);
+      validateField(key);
     });
   });
+  dateInput.addEventListener('change', resetSlotSelection);
 
-  phoneInput.addEventListener('input', () => {
-    phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 10);
-    validatePhone();
+  timeSlotPicker.addEventListener('click', (event) => {
+    const btn = event.target.closest('.slot-btn');
+    if (!btn || !timeSlotPicker.contains(btn) || btn.disabled) return;
+    slotButtons.forEach((node) => node.classList.toggle('active', node === btn));
+    selectedTime = btn.dataset.time;
+    updateSummary();
+    validateDateTime(false);
   });
 
-  nameInput.addEventListener('input', validateName);
-  emailInput.addEventListener('input', validateEmail);
-  serviceInput.addEventListener('change', validateService);
-  issuesInput.addEventListener('input', validateIssues);
-  dateInput.addEventListener('change', handleDateChange);
-
   form.addEventListener('submit', (event) => {
-    const isNameValid = validateName();
-    const isEmailValid = validateEmail();
-    const isPhoneValid = validatePhone();
-    const isServiceValid = validateService();
-    const isIssuesValid = validateIssues();
-    const isDateTimeValid = validateDateTime(true);
-
-    if (!(isNameValid && isEmailValid && isPhoneValid && isServiceValid && isIssuesValid && isDateTimeValid)) {
-      event.preventDefault();
-      const firstInvalid = [nameInput, emailInput, phoneInput, serviceInput, issuesInput].find((input) => input.classList.contains('is-invalid'));
-      if (firstInvalid) {
-        firstInvalid.focus();
-      } else {
-        dateInput.focus();
-      }
+    event.preventDefault();
+    const validFields = Object.keys(fields).every(validateField);
+    const validDateTime = validateDateTime(true);
+    if (!(validFields && validDateTime)) {
+      const firstInvalid = Object.values(fields).find((field) => field.input.classList.contains('is-invalid'));
+      (firstInvalid?.input || dateInput).focus();
       return;
     }
 
-    event.preventDefault();
     submitButton.disabled = true;
     submitButton.textContent = 'Submitting...';
 
-    form.reset();
-    slotButtons.forEach((btn) => btn.classList.remove('active'));
-    selectedTime = '';
-    hiddenDateTime.value = '';
-    timeSlotPicker.classList.add('d-none');
-    updateSummary();
+    const selectedServiceLabel = fields.service.input.options[fields.service.input.selectedIndex]?.text || fields.service.input.value;
+    const record = {
+      id: `ENR-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+      clientId: generateClientId(),
+      name: fields.name.input.value.trim(),
+      email: fields.email.input.value.trim(),
+      phone: `+91${fields.phone.input.value.trim()}`,
+      service: selectedServiceLabel,
+      problem: fields.issues.input.value.trim(),
+      dateTimeLabel: `${prettyDate(dateInput.value)} at ${prettyTime(selectedTime)}`,
+      appointmentDateTime: hiddenDateTime.value,
+      amountCollected: 0,
+      lastFollowup: '',
+      nextFollowup: dateInput.value,
+      appointmentHistory: dateInput.value ? [dateInput.value] : [],
+      notes: '',
+      status: 'Scheduled',
+      createdAt: new Date().toISOString()
+    };
+    saveEnrollmentRecord(record);
 
-    showResultModal(
-      'Enrollment Saved',
-      'Your details were validated successfully on this demo site.'
-    );
+    form.reset();
+    resetSlotSelection();
+    showResultModal('Enrollment Saved', 'Your details were validated successfully on this demo site.');
 
     submitButton.disabled = false;
     submitButton.textContent = 'Submit Enrollment';
   });
 
   populateNextSevenDays();
-  handleDateChange();
+  resetSlotSelection();
 });

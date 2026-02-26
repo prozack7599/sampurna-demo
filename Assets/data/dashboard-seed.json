@@ -1,0 +1,50 @@
+[
+  {
+    "id": "seed-1",
+    "clientId": "CL-20260226-9001",
+    "name": "Priya S.",
+    "service": "Diet Consultation",
+    "dateTime": "28 Feb, 10:30 AM",
+    "phone": "+919876543210",
+    "email": "priya.s@example.com",
+    "problem": "Irregular meal timings, low energy, and bloating after dinner.",
+    "amountCollected": 2500,
+    "lastFollowup": "2026-02-20",
+    "nextFollowup": "2026-02-28",
+    "appointmentHistory": ["2026-02-05", "2026-02-20", "2026-02-28"],
+    "notes": "Discussed hydration and early dinner routine. Suggested 7-day meal timing consistency.",
+    "status": "Scheduled"
+  },
+  {
+    "id": "seed-2",
+    "clientId": "CL-20260226-9002",
+    "name": "Rahul G.",
+    "service": "Metabolic Care Program",
+    "dateTime": "28 Feb, 4:00 PM",
+    "phone": "+919812341234",
+    "email": "rahul.g@example.com",
+    "problem": "Sugar fluctuations and frequent late-night cravings.",
+    "amountCollected": 4000,
+    "lastFollowup": "2026-02-22",
+    "nextFollowup": "2026-03-01",
+    "appointmentHistory": ["2026-02-08", "2026-02-22", "2026-03-01"],
+    "notes": "Reviewed meal sequencing and snack quality. Advised post-dinner walk and sleep discipline.",
+    "status": "Follow-up"
+  },
+  {
+    "id": "seed-3",
+    "clientId": "CL-20260226-9003",
+    "name": "Anjali P.",
+    "service": "Yoga Therapy",
+    "dateTime": "27 Feb, 7:00 PM",
+    "phone": "+919898765432",
+    "email": "anjali.p@example.com",
+    "problem": "Back stiffness and poor sleep quality.",
+    "amountCollected": 3000,
+    "lastFollowup": "2026-02-18",
+    "nextFollowup": "2026-03-03",
+    "appointmentHistory": ["2026-02-04", "2026-02-18", "2026-03-03"],
+    "notes": "Pain triggers identified. Suggested targeted stretches and screen-free wind-down routine.",
+    "status": "Completed"
+  }
+]
